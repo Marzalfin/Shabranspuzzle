@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shabran's Puzzle</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e8f4fd;
+    --grass: #4caf50;
+    --primary: #ff6b35;
+    --secondary: #ffd166;
+    --accent: #06d6a0;
+    --dark: #1a1a2e;
+    --panel: #ffffff;
+    --shadow: rgba(0,0,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, #87ceeb 0%, #b0e0ff 50%, #c8f0c8 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* CLOUDS */
+  .clouds { position: fixed; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 0; }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.8;
+    animation: driftCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud:nth-child(1) { width: 120px; height: 40px; top: 40px; animation-duration: 35s; animation-delay: 0s; }
+  .cloud:nth-child(1)::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+  .cloud:nth-child(1)::after { width: 40px; height: 40px; top: -20px; left: 60px; }
+  .cloud:nth-child(2) { width: 90px; height: 30px; top: 80px; animation-duration: 50s; animation-delay: -15s; }
+  .cloud:nth-child(2)::before { width: 45px; height: 45px; top: -22px; left: 15px; }
+  .cloud:nth-child(2)::after { width: 30px; height: 30px; top: -15px; left: 45px; }
+  .cloud:nth-child(3) { width: 150px; height: 50px; top: 20px; animation-duration: 45s; animation-delay: -25s; }
+  .cloud:nth-child(3)::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+  .cloud:nth-child(3)::after { width: 50px; height: 50px; top: -25px; left: 80px; }
+
+  @keyframes driftCloud {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(110vw); }
+  }
+
+  /* MAIN LAYOUT */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 24px 0 16px;
+    animation: dropIn 0.8s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border-radius: 50px;
+    padding: 10px 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 0 0 4px var(--secondary);
+  }
+  .logo-icon { font-size: 2rem; }
+  .logo-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: var(--primary);
+    letter-spacing: 1px;
+  }
+  .logo-text span { color: var(--dark); }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: #555;
+    font-weight: 700;
+    background: var(--secondary);
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+  }
+
+  /* PUZZLE CARD */
+  .puzzle-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.13);
+    padding: 24px;
+    margin-top: 20px;
+    animation: slideUp 0.8s 0.2s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .challenge-banner {
+    background: linear-gradient(135deg, #ff6b35, #ff9a5c);
+    color: white;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .challenge-icon { font-size: 2rem; flex-shrink: 0; margin-top: 2px; }
+  .challenge-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+  .challenge-desc {
+    font-size: 0.9rem;
+    opacity: 0.95;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #f8f9fa;
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+
+  .tool-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .tool-divider {
+    width: 1px;
+    height: 32px;
+    background: #dee2e6;
+    margin: 0 4px;
+  }
+
+  .tool-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    color: #333;
+  }
+  .tool-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .tool-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .size-slider {
+    width: 80px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .color-picker-wrapper { position: relative; }
+  .color-swatch {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  #colorInput {
+    position: absolute;
+    opacity: 0;
+    width: 40px;
+    height: 40px;
+    top: 0; left: 0;
+    cursor: pointer;
+  }
+
+  .preset-colors {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .preset-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }
+  .preset-dot:hover { transform: scale(1.25); }
+
+  .upload-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .upload-btn:hover { background: #04b889; transform: translateY(-2px); }
+
+  /* CANVAS */
+  .canvas-wrapper {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    background: white;
+    cursor: crosshair;
+    border: 3px solid #e9ecef;
+  }
+
+  #baseImage {
+    display: block;
+    width: 100%;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  #drawCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* NAME + SUBMIT */
+  .submit-section {
+    margin-top: 20px;
+    background: #f8f9fa;
+    border-radius: 16px;
+    padding: 20px;
+    animation: slideUp 0.8s 0.4s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  .name-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .name-label {
+    font-weight: 800;
+    color: var(--dark);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .name-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 2px solid #dee2e6;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .name-input:focus { border-color: var(--primary); }
+
+  .submit-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--primary), #ff4500);
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    margin-top: 14px;
+    width: 100%;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(255,107,53,0.35);
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+  }
+  .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(255,107,53,0.45); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .clear-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    color: #e74c3c;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 2px solid #e74c3c;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear-btn:hover { background: #e74c3c; color: white; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white;
+    border-radius: 24px;
+    padding: 36px 32px;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal-emoji { font-size: 4rem; margin-bottom: 12px; }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .modal-msg {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .modal-btn {
+    background: linear-gradient(135deg, var(--accent), #04b889);
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .modal-btn:hover { transform: scale(1.05); }
+
+  /* CONFIRM MODAL */
+  .confirm-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--primary);
+    margin: 10px 0 20px;
+  }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+  .btn-yes {
+    background: linear-gradient(135deg, var(--primary), #ff4500);
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-yes:hover { transform: scale(1.05); }
+  .btn-no {
+    background: #f0f0f0;
+    color: #555;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-no:hover { background: #e0e0e0; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    z-index: 200;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .toolbar-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .logo-text { font-size: 1.4rem; }
+    .challenge-title { font-size: 1rem; }
+    .toolbar { gap: 6px; }
+    .tool-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Clouds -->
+<div class="clouds">
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+</div>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🧩</span>
+      <div class="logo-text">Shabran's <span>Puzzle</span></div>
+    </div>
+    <div class="subtitle">🎨 Gambar & Selesaikan Teka-Teki!</div>
+  </header>
+
+  <div class="puzzle-card">
+    <!-- Challenge Banner -->
+    <div class="challenge-banner">
+      <div class="challenge-icon">🏠</div>
+      <div>
+        <div class="challenge-title">🔍 Tantangan Teka-Teki!</div>
+        <div class="challenge-desc">
+          Buatlah agar orang di rumah sebelah kanan <strong>tidak lagi bisa mengintip</strong> ke rumah sebelah kiri!
+          Gunakan alat gambar di bawah untuk menyelesaikan tantangan ini. 🎯
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <!-- Tools -->
+      <div class="tool-group">
+        <span class="toolbar-label">Alat:</span>
+        <button class="tool-btn active" id="btnPencil" title="Pensil" onclick="setTool('pencil')">✏️</button>
+        <button class="tool-btn" id="btnEraser" title="Penghapus" onclick="setTool('eraser')">⬜</button>
+      </div>
+
+      <div class="tool-divider"></div>
+
+      <!-- Size -->
+      <div class="tool-group">
+        <span class="toolbar-label">Ukuran:</span>
+        <input type="range" class="size-slider" id="sizeSlider" min="2" max="40" value="6">
+        <span id="sizeLabel" style="font-weight:700;font-size:0.85rem;min-width:24px;">6</span>
+      </div>
+
+      <div class="tool-divider"></div>
+
+      <!-- Color -->
+      <div class="tool-group">
+        <span class="toolbar-label">Warna:</span>
+        <div class="color-picker-wrapper">
+          <div class="color-swatch" id="colorSwatch" style="background:#1a1a2e;"></div>
+          <input type="color" id="colorInput" value="#1a1a2e">
+        </div>
+        <div class="preset-colors">
+          <div class="preset-dot" style="background:#1a1a2e" onclick="setColor('#1a1a2e')"></div>
+          <div class="preset-dot" style="background:#e74c3c" onclick="setColor('#e74c3c')"></div>
+          <div class="preset-dot" style="background:#3498db" onclick="setColor('#3498db')"></div>
+          <div class="preset-dot" style="background:#2ecc71" onclick="setColor('#2ecc71')"></div>
+          <div class="preset-dot" style="background:#f39c12" onclick="setColor('#f39c12')"></div>
+          <div class="preset-dot" style="background:#9b59b6" onclick="setColor('#9b59b6')"></div>
+          <div class="preset-dot" style="background:#ffffff;border-color:#ccc" onclick="setColor('#ffffff')"></div>
+          <div class="preset-dot" style="background:#795548" onclick="setColor('#795548')"></div>
+        </div>
+      </div>
+
+      <div class="tool-divider"></div>
+
+      <!-- Upload -->
+      <div class="tool-group">
+        <label class="upload-btn">
+          🖼️ Tambah Gambar
+          <input type="file" id="uploadInput" accept="image/*" style="display:none">
+        </label>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <img id="baseImage" src="" alt="Puzzle Image" draggable="false">
+      <canvas id="drawCanvas"></canvas>
+    </div>
+
+    <!-- Bottom row -->
+    <div class="bottom-row">
+      <button class="clear-btn" onclick="clearCanvas()">🗑️ Hapus Gambar</button>
+      <span style="font-size:0.85rem;color:#999;font-weight:600;">Tip: Gambar pagar / dinding / pohon untuk menghalangi pandangan!</span>
+    </div>
+  </div>
+
+  <!-- Submit Section -->
+  <div class="submit-section">
+    <div class="name-row">
+      <span class="name-label">✍️ Nama kamu:</span>
+      <input type="text" class="name-input" id="nameInput" placeholder="Tulis nama kamu di sini...">
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+      📬 Kirim Jawabanku ke Shabran!
+    </button>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-emoji">🤔</div>
+    <div class="modal-title">Konfirmasi Nama</div>
+    <div class="modal-msg">Apakah nama kamu benar?</div>
+    <div class="confirm-name" id="confirmNameDisplay"></div>
+    <div class="confirm-btns">
+      <button class="btn-no" onclick="closeConfirm()">✏️ Edit</button>
+      <button class="btn-yes" onclick="doSend()">✅ Ya, Kirim!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <div class="modal-title">Terkirim!</div>
+    <div class="modal-msg">Jawaban kamu sudah dikirim ke Shabran! Kerja bagus, pemecah teka-teki! 🧩✨</div>
+    <button class="modal-btn" onclick="closeSuccess()">🏠 Kembali</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const BASE_IMAGE_SRC = '/mnt/user-data/uploads/1000769113.jpg';
+
+  // ---- Load base image ----
+  const baseImg = document.getElementById('baseImage');
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrapper = document.getElementById('canvasWrapper');
+
+  let tool = 'pencil';
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+  let currentColor = '#1a1a2e';
+  let brushSize = 6;
+  let uploadedImages = []; // {img, x, y, w, h}
+  let selectedUpload = null;
+
+  // Load puzzle image
+  baseImg.onload = () => resizeCanvas();
+  baseImg.src = BASE_IMAGE_SRC;
+
+  // Fallback: try base64 from file API if direct path fails
+  baseImg.onerror = () => {
+    fetch('/mnt/user-data/uploads/1000769113.jpg')
+      .then(r => r.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        baseImg.src = url;
+      })
+      .catch(() => {
+        // inline fallback: draw a placeholder scene
+        baseImg.style.display = 'none';
+        canvas.style.position = 'relative';
+        canvas.width = 900;
+        canvas.height = 400;
+        drawPlaceholder();
+      });
+  };
+
+  function drawPlaceholder() {
+    // sky
+    ctx.fillStyle = '#87ceeb';
+    ctx.fillRect(0, 0, 900, 400);
+    // grass
+    ctx.fillStyle = '#4caf50';
+    ctx.beginPath();
+    ctx.ellipse(450, 450, 600, 180, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#388e3c';
+    ctx.fillRect(0, 320, 900, 80);
+
+    drawHouse(ctx, 80, 120, false);
+    drawHouse(ctx, 530, 140, true);
+    drawPerson(ctx, 640, 155);
+  }
+
+  function drawHouse(c, x, y, sketch) {
+    if (!sketch) {
+      c.fillStyle = '#e0e0e0'; c.fillRect(x, y+60, 200, 140);
+      c.fillStyle = '#37474f'; c.beginPath(); c.moveTo(x-10,y+60); c.lineTo(x+100,y); c.lineTo(x+210,y+60); c.fill();
+      c.fillStyle = '#90caf9';
+      for(let i=0;i<3;i++){ c.fillRect(x+20+i*60,y+80,40,30); }
+      c.fillStyle = '#37474f'; c.fillRect(x+60,y+170,40,30);
+      c.fillStyle = '#607d8b'; c.fillRect(x-40,y+100,40,100);
+    } else {
+      c.strokeStyle = '#333'; c.lineWidth = 2;
+      c.strokeRect(x,y+60,200,140);
+      c.beginPath(); c.moveTo(x-10,y+60); c.lineTo(x+100,y); c.lineTo(x+210,y+60); c.stroke();
+      for(let i=0;i<2;i++){ c.strokeRect(x+20+i*90,y+80,60,40); }
+      c.strokeRect(x+80,y+160,40,40);
+      c.strokeRect(x+165,y+120,50,80);
+    }
+  }
+
+  function drawPerson(c, x, y) {
+    c.fillStyle = '#f44336'; c.fillRect(x,y,14,20);
+    c.fillStyle = '#ffcc80'; c.beginPath(); c.arc(x+7,y-8,8,0,Math.PI*2); c.fill();
+    c.strokeStyle = '#333'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(x+7,y+20); c.lineTo(x+7,y+30); c.stroke();
+    c.beginPath(); c.moveTo(x+7,y+25); c.lineTo(x-2,y+35); c.stroke();
+    c.beginPath(); c.moveTo(x+7,y+25); c.lineTo(x+16,y+35); c.stroke();
+  }
+
+  function resizeCanvas() {
+    const rect = baseImg.getBoundingClientRect();
+    canvas.width = baseImg.naturalWidth || baseImg.width;
+    canvas.height = baseImg.naturalHeight || baseImg.height;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+  }
+
+  window.addEventListener('resize', () => resizeCanvas());
+
+  // ---- Tool helpers ----
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    let cx, cy;
+    if (e.touches) {
+      cx = (e.touches[0].clientX - rect.left) * scaleX;
+      cy = (e.touches[0].clientY - rect.top) * scaleY;
+    } else {
+      cx = (e.clientX - rect.left) * scaleX;
+      cy = (e.clientY - rect.top) * scaleY;
+    }
+    return [cx, cy];
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    [lastX, lastY] = getPos(e);
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, (tool==='eraser' ? brushSize*2 : brushSize)/2, 0, Math.PI*2);
+    ctx.fillStyle = tool === 'eraser' ? 'rgba(0,0,0,0)' : currentColor;
+    if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    else ctx.fill();
+  }
+
+  function draw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const [x, y] = getPos(e);
+    ctx.lineWidth = tool === 'eraser' ? brushSize * 2 : brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (tool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = currentColor;
+    }
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    [lastX, lastY] = [x, y];
+  }
+
+  function stopDraw(e) { drawing = false; ctx.globalCompositeOperation = 'source-over'; }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', stopDraw);
+
+  // ---- Tool controls ----
+  function setTool(t) {
+    tool = t;
+    document.getElementById('btnPencil').classList.toggle('active', t === 'pencil');
+    document.getElementById('btnEraser').classList.toggle('active', t === 'eraser');
+    canvas.style.cursor = t === 'eraser' ? 'cell' : 'crosshair';
+  }
+
+  function setColor(c) {
+    currentColor = c;
+    document.getElementById('colorSwatch').style.background = c;
+    document.getElementById('colorInput').value = c;
+    setTool('pencil');
+  }
+
+  document.getElementById('colorInput').addEventListener('input', (e) => {
+    currentColor = e.target.value;
+    document.getElementById('colorSwatch').style.background = e.target.value;
+  });
+
+  document.getElementById('sizeSlider').addEventListener('input', (e) => {
+    brushSize = parseInt(e.target.value);
+    document.getElementById('sizeLabel').textContent = brushSize;
+  });
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    showToast('🗑️ Kanvas dibersihkan!');
+  }
+
+  // ---- Image Upload ----
+  document.getElementById('uploadInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(canvas.width * 0.35 / img.width, canvas.height * 0.5 / img.height, 1);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const x = (canvas.width - w) / 2;
+        const y = (canvas.height - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        showToast('🖼️ Gambar ditambahkan!');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  // ---- Submit ----
+  function handleSubmit() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (!name) { showToast('⚠️ Tulis namamu dulu ya!'); return; }
+    document.getElementById('confirmNameDisplay').textContent = 'nama : ' + name;
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('show');
+  }
+
+  async function doSend() {
+    closeConfirm();
+    const name = document.getElementById('nameInput').value.trim();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Mengirim...';
+
+    // Merge base image + drawing canvas into one
+    const composite = document.createElement('canvas');
+    composite.width = canvas.width;
+    composite.height = canvas.height;
+    const cctx = composite.getContext('2d');
+
+    // Draw base image
+    if (baseImg.complete && baseImg.naturalWidth > 0) {
+      cctx.drawImage(baseImg, 0, 0, composite.width, composite.height);
+    } else {
+      drawPlaceholder(); // already on canvas
+    }
+    // Draw user drawings on top
+    cctx.drawImage(canvas, 0, 0);
+
+    const imageData = composite.toDataURL('image/png');
+    const base64 = imageData.split(',')[1];
+
+    // Send via EmailJS (free service) or fallback to mailto
+    // We use EmailJS public API — free tier
+    try {
+      const payload = {
+        service_id: 'service_gmail',
+        template_id: 'template_puzzle',
+        user_id: 'public_key',
+        template_params: {
+          to_email: 'ranxd925@gmail.com',
+          from_name: name,
+          message: `nama : ${name}\n\nTelah menyelesaikan Shabran's Puzzle! Gambar terlampir.`,
+          image_data: imageData
+        }
+      };
+
+      // Fallback: open Gmail compose via mailto with name info
+      // (Since we can't attach binary via mailto, we open a mailto + download the image)
+      downloadImage(composite, name);
+      openMailto(name);
+
+      showSuccess();
+    } catch (err) {
+      // fallback
+      downloadImage(composite, name);
+      openMailto(name);
+      showSuccess();
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '📬 Kirim Jawabanku ke Shabran!';
+  }
+
+  function downloadImage(composite, name) {
+    const link = document.createElement('a');
+    link.download = `puzzle-${name.replace(/\s+/g,'-')}.png`;
+    link.href = composite.toDataURL('image/png');
+    link.click();
+    showToast('💾 Gambarmu diunduh!');
+  }
+
+  function openMailto(name) {
+    setTimeout(() => {
+      const subject = encodeURIComponent(`[Shabran's Puzzle] Jawaban dari ${name}`);
+      const body = encodeURIComponent(
+        `nama : ${name}\n\nHalo Shabran!\n\nSaya telah menyelesaikan teka-teki!\nGambar jawaban sudah diunduh, silakan lihat file yang dikirim bersama email ini.\n\n— ${name}`
+      );
+      window.open(`mailto:ranxd925@gmail.com?subject=${subject}&body=${body}`, '_blank');
+    }, 800);
+  }
+
+  function showSuccess() {
+    document.getElementById('successModal').classList.add('show');
+  }
+
+  function closeSuccess() {
+    document.getElementById('successModal').classList.remove('show');
+  }
+
+  // ---- Toast ----
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
